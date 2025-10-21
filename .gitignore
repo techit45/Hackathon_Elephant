@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# IDEs
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+.claude/
+
+# Data files
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.AVI
+data/videos/*.mp4
+data/videos/*.MP4
+
+# Output files
+output/temp/*
+!output/temp/.gitkeep
+*.pkl
+*.pth
+*.onnx
+
+# Large images
+*.jpg
+*.png
+*.jpeg
+!docs/*.png
+!docs/*.jpg
+
+# Databases
+data/elephant_database/*.jpg
+data/elephant_database/*.pkl
+
+# Logs
+*.log
+easy_ViTPose/

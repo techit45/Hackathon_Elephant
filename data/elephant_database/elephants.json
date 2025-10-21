@@ -1,0 +1,103 @@
+{
+  "elephants": [
+    {
+      "id": "ELE_0000",
+      "name": "ช้างทดสอบ_001",
+      "registered_date": "2025-10-21T08:30:55.813458",
+      "ear_features": [
+        {
+          "ear_number": 1,
+          "image_path": "elephant_database/ELE_0000_ear_1.jpg",
+          "features_path": "elephant_database/ELE_0000_ear_1_features.pkl",
+          "edge_density": 0.023948379005819233,
+          "n_corners": 100
+        }
+      ],
+      "metadata": {
+        "location": "Lampang",
+        "estimated_age": "Unknown",
+        "sex": "Unknown",
+        "notes": "Registered from demo image"
+      }
+    },
+    {
+      "id": "ELE_0001",
+      "name": "น้ำฝน",
+      "registered_date": "2025-10-21T08:37:41.324060",
+      "ear_features": [
+        {
+          "ear_number": 1,
+          "image_path": "elephant_database/ELE_0001_ear_1.jpg",
+          "features_path": "elephant_database/ELE_0001_ear_1_features.pkl",
+          "edge_density": 0.10339168595679013,
+          "n_corners": 100
+        },
+        {
+          "ear_number": 2,
+          "image_path": "elephant_database/ELE_0001_ear_2.jpg",
+          "features_path": "elephant_database/ELE_0001_ear_2_features.pkl",
+          "edge_density": 0.10095293209876544,
+          "n_corners": 100
+        }
+      ],
+      "metadata": {
+        "sex": "female",
+        "location": "Unknown",
+        "notes": "Processed from video"
+      }
+    },
+    {
+      "id": "ELE_0002",
+      "name": "รัศมี",
+      "registered_date": "2025-10-21T08:37:55.066415",
+      "ear_features": [
+        {
+          "ear_number": 1,
+          "image_path": "elephant_database/ELE_0002_ear_1.jpg",
+          "features_path": "elephant_database/ELE_0002_ear_1_features.pkl",
+          "edge_density": 0.12483509634528488,
+          "n_corners": 100
+        },
+        {
+          "ear_number": 2,
+          "image_path": "elephant_database/ELE_0002_ear_2.jpg",
+          "features_path": "elephant_database/ELE_0002_ear_2_features.pkl",
+          "edge_density": 0.11635802469135803,
+          "n_corners": 100
+        }
+      ],
+      "metadata": {
+        "sex": "female",
+        "location": "Unknown",
+        "notes": "Processed from video"
+      }
+    },
+    {
+      "id": "ELE_0003",
+      "name": "ไอโกะ",
+      "registered_date": "2025-10-21T08:38:06.739162",
+      "ear_features": [
+        {
+          "ear_number": 1,
+          "image_path": "elephant_database/ELE_0003_ear_1.jpg",
+          "features_path": "elephant_database/ELE_0003_ear_1_features.pkl",
+          "edge_density": 0.1303689236111111,
+          "n_corners": 100
+        },
+        {
+          "ear_number": 2,
+          "image_path": "elephant_database/ELE_0003_ear_2.jpg",
+          "features_path": "elephant_database/ELE_0003_ear_2_features.pkl",
+          "edge_density": 0.14324508101851852,
+          "n_corners": 100
+        }
+      ],
+      "metadata": {
+        "sex": "Unknown",
+        "location": "Unknown",
+        "notes": "Processed from video"
+      }
+    }
+  ],
+  "last_updated": "2025-10-21T08:38:06.739170"
+}
