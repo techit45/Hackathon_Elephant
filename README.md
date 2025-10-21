@@ -34,7 +34,7 @@ python utils/test_identify_elephant.py
 ## 📁 โครงสร้างโปรเจค
 
 ```
-Elephent/
+elephant/
 ├── core/                    # โมดูลหลัก
 │   ├── elephant_detector.py
 │   ├── elephant_hog_features.py
