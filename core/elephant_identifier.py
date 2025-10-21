@@ -4,7 +4,7 @@ from typing import Dict, List, Tuple, Optional
 import json
 import os
 from datetime import datetime
-from elephant_hog_features import ElephantHOGExtractor
+from core.elephant_hog_features import ElephantHOGExtractor
 
 
 class ElephantIdentifier:

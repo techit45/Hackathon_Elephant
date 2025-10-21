@@ -167,7 +167,7 @@ class ElephantPoseDetector:
         Returns:
             Visualization image
         """
-        image = cv2.imread(image_path)
+        image = cv2.imread('output/temp/temp_frames/Igor/ไอโกะ_000002.jpg')
 
         # วาด keypoints และ skeleton
         for detection in keypoints_result['detections']:

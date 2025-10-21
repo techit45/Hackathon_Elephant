@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐘 ระบบระบุตัวช้าง - Elephant Identification System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .stats-bar {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-around;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 10px 20px;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 15px;
+            background: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .tab-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .tab-button.active {
+            background: #667eea;
+            color: white;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="file"],
+        textarea,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        input[type="file"] {
+            padding: 10px;
+        }
+
+        input:focus,
+        textarea:focus,
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        button[type="submit"],
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        button[type="submit"]:hover,
+        .btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        button[type="submit"]:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .upload-area {
+            border: 3px dashed #ddd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #e8ebff;
+        }
+
+        .preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .preview-item {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .preview-item .remove-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: red;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            font-size: 1.2em;
+            line-height: 1;
+        }
+
+        .result-card {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            border-left: 5px solid #667eea;
+        }
+
+        .success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+        }
+
+        .error {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+        }
+
+        .elephant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .elephant-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .elephant-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.15);
+        }
+
+        .elephant-card h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1.5em;
+        }
+
+        .elephant-info {
+            color: #666;
+            line-height: 1.6;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .score-display {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .score-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .score-card h4 {
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .score-card .score {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .score-card .max-score {
+            font-size: 0.9em;
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .match-result {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .match-result.correct {
+            border-left: 5px solid #10b981;
+        }
+
+        .match-result.incorrect {
+            border-left: 5px solid #ef4444;
+        }
+
+        .confidence-bar {
+            width: 100%;
+            height: 20px;
+            background: #e5e7eb;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .confidence-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.5s;
+        }
+
+        .image-result {
+            max-width: 100%;
+            border-radius: 10px;
+            margin-top: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐘 ระบบระบุตัวช้าง</h1>
+            <div class="subtitle">Elephant Identification System using Computer Vision</div>
+        </header>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-number" id="totalElephants">-</div>
+                <div class="stat-label">ช้างในระบบ</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalTests">0</div>
+                <div class="stat-label">จำนวนการทดสอบ</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="accuracy">-</div>
+                <div class="stat-label">ความแม่นยำ (%)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-number" id="totalScore">0</div>
+                <div class="stat-label">คะแนนรวม / 500</div>
+            </div>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('identify')">🔍 ระบุตัวช้าง</button>
+            <button class="tab-button" onclick="switchTab('register')">📝 ลงทะเบียนช้าง</button>
+            <button class="tab-button" onclick="switchTab('database')">📚 ฐานข้อมูลช้าง</button>
+            <button class="tab-button" onclick="switchTab('test')">🧪 ทดสอบระบบ</button>
+        </div>
+
+        <!-- Tab: Identify -->
+        <div id="identify-tab" class="tab-content active">
+            <h2>🔍 ระบุตัวช้างจากภาพ</h2>
+            <form id="identifyForm" onsubmit="identifyElephant(event)">
+                <div class="upload-area" id="identifyUpload" onclick="document.getElementById('identifyFile').click()">
+                    <div>📸 คลิกหรือลากไฟล์มาที่นี่</div>
+                    <div style="color: #999; margin-top: 10px;">รองรับ: JPG, PNG (ขนาดไม่เกิน 10MB)</div>
+                </div>
+                <input type="file" id="identifyFile" accept="image/*" style="display: none;" onchange="handleIdentifyFile(this)">
+                <div id="identifyPreview" class="preview-container"></div>
+                <button type="submit" id="identifyBtn" disabled>ระบุตัวช้าง</button>
+            </form>
+            <div id="identifyResult"></div>
+        </div>
+
+        <!-- Tab: Register -->
+        <div id="register-tab" class="tab-content">
+            <h2>📝 ลงทะเบียนช้างใหม่</h2>
+            <form id="registerForm" onsubmit="registerElephant(event)">
+                <div class="form-group">
+                    <label>ชื่อช้าง *</label>
+                    <input type="text" name="name" required placeholder="เช่น น้ำฝน">
+                </div>
+                <div class="form-group">
+                    <label>เพศ</label>
+                    <select name="sex">
+                        <option value="">-- เลือก --</option>
+                        <option value="male">เพศผู้</option>
+                        <option value="female">เพศเมีย</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>อายุ (ปี)</label>
+                    <input type="text" name="age" placeholder="เช่น 15">
+                </div>
+                <div class="form-group">
+                    <label>สถานที่</label>
+                    <input type="text" name="location" placeholder="เช่น ศูนย์อนุรักษ์ช้างไทย">
+                </div>
+                <div class="form-group">
+                    <label>หมายเหตุ</label>
+                    <textarea name="notes" placeholder="ข้อมูลเพิ่มเติม..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>รูปภาพช้าง * (ต้องการอย่างน้อย 2 หู)</label>
+                    <div class="upload-area" id="registerUpload" onclick="document.getElementById('registerFiles').click()">
+                        <div>📸 อัพโหลดรูปภาพช้าง (หลายรูปได้)</div>
+                        <div style="color: #999; margin-top: 10px;">ควรมีรูปที่เห็นหูช้างชัดเจน อย่างน้อย 2 ข้าง</div>
+                    </div>
+                    <input type="file" id="registerFiles" accept="image/*" multiple style="display: none;" onchange="handleRegisterFiles(this)">
+                    <div id="registerPreview" class="preview-container"></div>
+                </div>
+                <button type="submit" id="registerBtn" disabled>ลงทะเบียน</button>
+            </form>
+            <div id="registerResult"></div>
+        </div>
+
+        <!-- Tab: Database -->
+        <div id="database-tab" class="tab-content">
+            <h2>📚 ฐานข้อมูลช้างทั้งหมด</h2>
+            <div id="elephantList" class="elephant-grid"></div>
+        </div>
+
+        <!-- Tab: Test -->
+        <div id="test-tab" class="tab-content">
+            <h2>🧪 ทดสอบระบบ (Batch Testing)</h2>
+            <p style="margin-bottom: 20px; color: #666;">
+                อัพโหลดรูปภาพหลายรูปเพื่อทดสอบระบบ ชื่อไฟล์ควรเป็น: ชื่อช้าง_01.jpg<br>
+                เช่น น้ำฝน_01.jpg, รัศมี_02.jpg เป็นต้น
+            </p>
+            <form id="testForm" onsubmit="runBatchTest(event)">
+                <div class="upload-area" id="testUpload" onclick="document.getElementById('testFiles').click()">
+                    <div>📸 อัพโหลดรูปภาพทดสอบ (หลายรูปได้)</div>
+                    <div style="color: #999; margin-top: 10px;">ชื่อไฟล์: ชื่อช้าง_xx.jpg</div>
+                </div>
+                <input type="file" id="testFiles" accept="image/*" multiple style="display: none;" onchange="handleTestFiles(this)">
+                <div id="testPreview" class="preview-container"></div>
+                <button type="submit" id="testBtn" disabled>เริ่มทดสอบ</button>
+            </form>
+            <div id="testResult"></div>
+        </div>
+    </div>
+
+    <script>
+        let identifyFiles = [];
+        let registerFiles = [];
+        let testFiles = [];
+
+        // Load stats on page load
+        window.onload = function() {
+            loadStats();
+            loadElephants();
+        };
+
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                document.getElementById('totalElephants').textContent = data.total_elephants || 0;
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        async function loadElephants() {
+            try {
+                const response = await fetch('/api/elephants');
+                const data = await response.json();
+
+                const container = document.getElementById('elephantList');
+                if (data.elephants && data.elephants.length > 0) {
+                    container.innerHTML = data.elephants.map(elephant => `
+                        <div class="elephant-card">
+                            <h3>${elephant.name}</h3>
+                            <div class="elephant-info">
+                                <p><strong>ID:</strong> ${elephant.id}</p>
+                                <p><strong>เพศ:</strong> ${elephant.metadata.sex || 'N/A'}</p>
+                                <p><strong>อายุ:</strong> ${elephant.metadata.age || 'N/A'} ปี</p>
+                                <p><strong>สถานที่:</strong> ${elephant.metadata.location || 'N/A'}</p>
+                                <p><strong>ลงทะเบียน:</strong> ${elephant.registered_date}</p>
+                                ${elephant.metadata.notes ? `<p><strong>หมายเหตุ:</strong> ${elephant.metadata.notes}</p>` : ''}
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    container.innerHTML = '<p style="text-align: center; color: #999;">ยังไม่มีข้อมูลช้างในระบบ</p>';
+                }
+            } catch (error) {
+                console.error('Error loading elephants:', error);
+            }
+        }
+
+        function switchTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+
+            // Show selected tab
+            document.getElementById(tabName + '-tab').classList.add('active');
+            event.target.classList.add('active');
+
+            // Reload data if needed
+            if (tabName === 'database') {
+                loadElephants();
+            }
+        }
+
+        function handleIdentifyFile(input) {
+            identifyFiles = Array.from(input.files);
+            displayPreviews(identifyFiles, 'identifyPreview');
+            document.getElementById('identifyBtn').disabled = identifyFiles.length === 0;
+        }
+
+        function handleRegisterFiles(input) {
+            registerFiles = Array.from(input.files);
+            displayPreviews(registerFiles, 'registerPreview');
+            document.getElementById('registerBtn').disabled = registerFiles.length === 0;
+        }
+
+        function handleTestFiles(input) {
+            testFiles = Array.from(input.files);
+            displayPreviews(testFiles, 'testPreview');
+            document.getElementById('testBtn').disabled = testFiles.length === 0;
+        }
+
+        function displayPreviews(files, containerId) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = files.map((file, index) => `
+                <div class="preview-item">
+                    <img src="${URL.createObjectURL(file)}" alt="${file.name}">
+                    <button class="remove-btn" onclick="removeFile(${index}, '${containerId}')">&times;</button>
+                    <div style="padding: 5px; font-size: 0.8em; text-align: center;">${file.name}</div>
+                </div>
+            `).join('');
+        }
+
+        async function identifyElephant(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('identifyBtn');
+            const resultDiv = document.getElementById('identifyResult');
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังประมวลผล...';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>กำลังวิเคราะห์ภาพ...</p></div>';
+
+            const formData = new FormData();
+            formData.append('file', identifyFiles[0]);
+
+            try {
+                const response = await fetch('/api/identify', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.matches) {
+                    resultDiv.innerHTML = `
+                        <div class="result-card success">
+                            <h3>✅ พบช้างที่ตรงกัน!</h3>
+                            ${data.matches.map(match => `
+                                <div style="margin: 15px 0;">
+                                    <h4>ชื่อ: ${match.name}</h4>
+                                    <p>ความเชื่อมั่น: ${(match.similarity * 100).toFixed(2)}%</p>
+                                    <div class="confidence-bar">
+                                        <div class="confidence-fill" style="width: ${match.similarity * 100}%"></div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                            <p style="margin-top: 15px;">จำนวนหูที่ตรวจพบ: ${data.num_ears_detected}</p>
+                            <p>เวลาประมวลผล: ${data.processing_time.toFixed(2)} วินาที</p>
+                            ${data.result_image ? `<img src="${data.result_image}" class="image-result">` : ''}
+                        </div>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <div class="result-card error">
+                            <h3>❌ ${data.error || 'ไม่พบช้างที่ตรงกัน'}</h3>
+                            ${data.num_ears_detected !== undefined ? `<p>จำนวนหูที่ตรวจพบ: ${data.num_ears_detected}</p>` : ''}
+                            ${data.processing_time ? `<p>เวลาประมวลผล: ${data.processing_time.toFixed(2)} วินาที</p>` : ''}
+                            ${data.result_image ? `<img src="${data.result_image}" class="image-result">` : ''}
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-card error">
+                        <h3>❌ เกิดข้อผิดพลาด</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ระบุตัวช้าง';
+            }
+        }
+
+        async function registerElephant(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('registerBtn');
+            const resultDiv = document.getElementById('registerResult');
+            const form = event.target;
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังลงทะเบียน...';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>กำลังประมวลผล...</p></div>';
+
+            const formData = new FormData(form);
+            registerFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            try {
+                const response = await fetch('/api/register', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    resultDiv.innerHTML = `
+                        <div class="result-card success">
+                            <h3>✅ ${data.message}</h3>
+                            <p>ID: ${data.elephant_id}</p>
+                            <p>ชื่อ: ${data.name}</p>
+                        </div>
+                    `;
+                    form.reset();
+                    registerFiles = [];
+                    document.getElementById('registerPreview').innerHTML = '';
+                    loadStats();
+                    loadElephants();
+                } else {
+                    throw new Error(data.detail || 'Registration failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-card error">
+                        <h3>❌ เกิดข้อผิดพลาด</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'ลงทะเบียน';
+            }
+        }
+
+        async function runBatchTest(event) {
+            event.preventDefault();
+
+            const btn = document.getElementById('testBtn');
+            const resultDiv = document.getElementById('testResult');
+
+            btn.disabled = true;
+            btn.textContent = 'กำลังทดสอบ...';
+            resultDiv.innerHTML = '<div class="loading"><div class="spinner"></div><p>กำลังทดสอบระบบ...</p></div>';
+
+            const formData = new FormData();
+            testFiles.forEach(file => {
+                formData.append('files', file);
+            });
+
+            try {
+                const response = await fetch('/api/test/batch', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // Update stats
+                    document.getElementById('totalTests').textContent = data.total_tests;
+                    document.getElementById('accuracy').textContent = data.accuracy.toFixed(2);
+                    document.getElementById('totalScore').textContent = data.scores.Total.score.toFixed(0);
+
+                    resultDiv.innerHTML = `
+                        <div class="result-card success">
+                            <h3>✅ ผลการทดสอบ</h3>
+                            <p>จำนวนทดสอบ: ${data.total_tests} ภาพ</p>
+                            <p>ระบุถูก: ${data.correct_identifications} ภาพ</p>
+                            <p>ความแม่นยำ: ${data.accuracy.toFixed(2)}%</p>
+                            <p>เวลาเฉลี่ย: ${data.avg_processing_time.toFixed(2)} วินาที/ภาพ</p>
+
+                            <div class="score-display">
+                                <div class="score-card">
+                                    <h4>M1: Correct Identifications</h4>
+                                    <div class="score">${data.scores.M1.score}</div>
+                                    <div class="max-score">/ ${data.scores.M1.max}</div>
+                                </div>
+                                <div class="score-card">
+                                    <h4>M2: Accuracy</h4>
+                                    <div class="score">${data.scores.M2.score.toFixed(0)}</div>
+                                    <div class="max-score">/ ${data.scores.M2.max}</div>
+                                </div>
+                                <div class="score-card">
+                                    <h4>M3: Processing Time</h4>
+                                    <div class="score">${data.scores.M3.score}</div>
+                                    <div class="max-score">/ ${data.scores.M3.max}</div>
+                                </div>
+                                <div class="score-card">
+                                    <h4>M4: Unknown Detection</h4>
+                                    <div class="score">${data.scores.M4.score}</div>
+                                    <div class="max-score">/ ${data.scores.M4.max}</div>
+                                </div>
+                                <div class="score-card" style="grid-column: span 2;">
+                                    <h4>Total Score</h4>
+                                    <div class="score" style="font-size: 3em;">${data.scores.Total.score.toFixed(0)}</div>
+                                    <div class="max-score">/ ${data.scores.Total.max}</div>
+                                </div>
+                            </div>
+
+                            <h4 style="margin-top: 30px;">รายละเอียดการทดสอบ:</h4>
+                            ${data.results.map(r => `
+                                <div class="match-result ${r.correct ? 'correct' : 'incorrect'}">
+                                    <div>
+                                        <strong>${r.filename}</strong><br>
+                                        คาดหวัง: ${r.expected || 'N/A'} | ผลลัพธ์: ${r.predicted}<br>
+                                        ความเชื่อมั่น: ${(r.confidence * 100).toFixed(2)}% |
+                                        เวลา: ${r.processing_time.toFixed(2)}s
+                                    </div>
+                                    <div>${r.correct ? '✅' : '❌'}</div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                } else {
+                    throw new Error('Batch test failed');
+                }
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <div class="result-card error">
+                        <h3>❌ เกิดข้อผิดพลาด</h3>
+                        <p>${error.message}</p>
+                    </div>
+                `;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'เริ่มทดสอบ';
+            }
+        }
+
+        // Drag and drop support
+        ['identifyUpload', 'registerUpload', 'testUpload'].forEach(id => {
+            const element = document.getElementById(id);
+
+            element.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                element.classList.add('dragover');
+            });
+
+            element.addEventListener('dragleave', () => {
+                element.classList.remove('dragover');
+            });
+
+            element.addEventListener('drop', (e) => {
+                e.preventDefault();
+                element.classList.remove('dragover');
+
+                const files = Array.from(e.dataTransfer.files);
+                const input = element.onclick.toString().match(/getElementById\('(\w+)'\)/)[1];
+                const fileInput = document.getElementById(input);
+
+                // Create a new FileList-like object
+                const dataTransfer = new DataTransfer();
+                files.forEach(file => dataTransfer.items.add(file));
+                fileInput.files = dataTransfer.files;
+
+                // Trigger change event
+                fileInput.dispatchEvent(new Event('change'));
+            });
+        });
+    </script>
+</body>
+</html>
