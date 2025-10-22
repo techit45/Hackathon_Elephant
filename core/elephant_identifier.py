@@ -4,7 +4,8 @@ from typing import Dict, List, Tuple, Optional
 import json
 import os
 from datetime import datetime
-from core.elephant_hog_features import ElephantHOGExtractor
+# ✨ ใช้ Enhanced HOG Features เท่านั้น
+from core.enhanced_hog_features import EnhancedHOGExtractor as ElephantHOGExtractor
 
 
 class ElephantIdentifier:
@@ -13,15 +14,19 @@ class ElephantIdentifier:
     เก็บข้อมูลช้างแต่ละตัวพร้อมชื่อและลักษณะเฉพาะ
     """
 
-    def __init__(self, database_path: str = "elephant_database"):
+    def __init__(self, database_path: str = "elephant_database", use_enhanced: bool = True):
         """
         Initialize Elephant Identifier
 
         Args:
             database_path: Path to elephant database directory
+            use_enhanced: ใช้ Enhanced HOG features (เสมอ - ตัวเลือกนี้เก็บไว้เพื่อ backward compatibility)
         """
         self.database_path = database_path
-        self.feature_extractor = ElephantHOGExtractor()
+        
+        # ✨ ใช้ Enhanced HOG features เสมอ
+        self.feature_extractor = ElephantHOGExtractor(use_multi_scale=True)
+        print("✨ Using Enhanced HOG Features (Multi-Scale + CLAHE)")
 
         # Create database directory if not exists
         os.makedirs(database_path, exist_ok=True)
@@ -122,27 +127,49 @@ class ElephantIdentifier:
     def identify_elephant(
         self,
         ear_rois: List[np.ndarray],
-        threshold: float = 0.85
-    ) -> List[Dict]:
+        threshold: float = 0.85,
+        return_top_match_only: bool = False
+    ) -> Dict:
         """
         ระบุตัวช้างจาก ear ROIs โดยเปรียบเทียบกับฐานข้อมูล
+        (ปรับปรุงเพื่อรองรับการแข่งขัน - M4: Unknown Elephant Detection)
 
         Args:
             ear_rois: List of ear ROIs to identify
             threshold: ความคล้ายคลึงขั้นต่ำ (0-1)
+            return_top_match_only: คืนเฉพาะผลลัพธ์อันดับ 1
 
         Returns:
-            List of matches sorted by similarity
+            Dict containing:
+                - success: bool
+                - is_unknown: bool (True ถ้าเป็นช้างที่ไม่รู้จัก)
+                - elephant_name: str
+                - elephant_id: str or None
+                - confidence: float (0-100)
+                - all_matches: List[Dict] (ถ้า return_top_match_only=False)
         """
         if not self.database['elephants']:
-            print("ฐานข้อมูลยังไม่มีช้างที่ลงทะเบียน")
-            return []
+            return {
+                'success': False,
+                'is_unknown': True,
+                'elephant_name': 'Unknown (Empty Database)',
+                'elephant_id': None,
+                'confidence': 0.0,
+                'all_matches': [],
+                'message': 'ฐานข้อมูลยังไม่มีช้างที่ลงทะเบียน'
+            }
 
         # Extract features from input ears
         input_features = []
         for ear_roi in ear_rois:
             features = self.feature_extractor.extract_ear_patterns(ear_roi)
-            input_features.append(features['feature_vector'])
+            # รองรับทั้ง Enhanced HOG ('hog_features') และ Standard HOG ('feature_vector')
+            if 'hog_features' in features:
+                input_features.append(features['hog_features'])
+            elif 'feature_vector' in features:
+                input_features.append(features['feature_vector'])
+            else:
+                raise ValueError("No valid features found in extracted data")
 
         # Compare with all elephants in database
         matches = []
@@ -153,34 +180,68 @@ class ElephantIdentifier:
 
             for ear_feature_info in elephant['ear_features']:
                 # Load stored features
-                stored_features = self.feature_extractor.load_features(
-                    ear_feature_info['features_path']
-                )
+                # แก้ path ให้เป็น absolute path
+                features_path = ear_feature_info['features_path']
+                if not os.path.isabs(features_path):
+                    features_path = os.path.join(self.database_path, os.path.basename(features_path))
+
+                stored_features = self.feature_extractor.load_features(features_path)
 
                 # Compare with each input ear
+                # รองรับทั้ง Enhanced HOG และ Standard HOG
+                if 'hog_features' in stored_features:
+                    stored_feature_vector = stored_features['hog_features']
+                elif 'feature_vector' in stored_features:
+                    stored_feature_vector = stored_features['feature_vector']
+                else:
+                    # ถ้าเป็น array โดยตรง (จาก pickle)
+                    stored_feature_vector = stored_features
+                
                 for input_feature in input_features:
                     similarity = self._calculate_similarity(
                         input_feature,
-                        stored_features['feature_vector']
+                        stored_feature_vector
                     )
                     similarities.append(similarity)
 
             # Use maximum similarity across all ear combinations
             max_similarity = max(similarities) if similarities else 0
 
-            if max_similarity >= threshold:
-                matches.append({
-                    'id': elephant['id'],
-                    'name': elephant['name'],
-                    'similarity': float(max_similarity),
-                    'metadata': elephant.get('metadata', {}),
-                    'registered_date': elephant['registered_date']
-                })
+            matches.append({
+                'id': elephant['id'],
+                'name': elephant['name'],
+                'similarity': float(max_similarity),
+                'metadata': elephant.get('metadata', {}),
+                'registered_date': elephant['registered_date']
+            })
 
         # Sort by similarity (highest first)
         matches.sort(key=lambda x: x['similarity'], reverse=True)
 
-        return matches
+        # ตรวจสอบว่าเป็น Unknown Elephant หรือไม่ (M4)
+        if not matches or matches[0]['similarity'] < threshold:
+            return {
+                'success': True,
+                'is_unknown': True,
+                'elephant_name': 'Unknown Elephant',
+                'elephant_id': None,
+                'confidence': matches[0]['similarity'] * 100 if matches else 0.0,
+                'all_matches': matches if not return_top_match_only else [],
+                'message': f'ช้างนี้ไม่มีในฐานข้อมูล (ความมั่นใจสูงสุด: {matches[0]["similarity"]*100:.1f}%)' if matches else 'ไม่พบข้อมูลที่ตรงกัน'
+            }
+
+        # พบช้างที่ตรงกัน
+        best_match = matches[0]
+        return {
+            'success': True,
+            'is_unknown': False,
+            'elephant_name': best_match['name'],
+            'elephant_id': best_match['id'],
+            'confidence': best_match['similarity'] * 100,
+            'all_matches': matches if not return_top_match_only else [best_match],
+            'metadata': best_match.get('metadata', {}),
+            'message': f'พบช้าง: {best_match["name"]} (ความมั่นใจ: {best_match["similarity"]*100:.1f}%)'
+        }
 
     def _calculate_similarity(
         self,
@@ -292,12 +353,24 @@ class ElephantIdentifier:
         features1_list = []
         for ear_info in e1['ear_features']:
             features = self.feature_extractor.load_features(ear_info['features_path'])
-            features1_list.append(features['feature_vector'])
+            # รองรับทั้ง Enhanced HOG และ Standard HOG
+            if 'hog_features' in features:
+                features1_list.append(features['hog_features'])
+            elif 'feature_vector' in features:
+                features1_list.append(features['feature_vector'])
+            else:
+                features1_list.append(features)
 
         features2_list = []
         for ear_info in e2['ear_features']:
             features = self.feature_extractor.load_features(ear_info['features_path'])
-            features2_list.append(features['feature_vector'])
+            # รองรับทั้ง Enhanced HOG และ Standard HOG
+            if 'hog_features' in features:
+                features2_list.append(features['hog_features'])
+            elif 'feature_vector' in features:
+                features2_list.append(features['feature_vector'])
+            else:
+                features2_list.append(features)
 
         # Calculate similarities
         similarities = []

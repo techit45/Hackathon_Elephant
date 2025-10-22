@@ -1,142 +1,228 @@
 # 🐘 Elephant Identification System
 
-ระบบระบุตัวช้างด้วย Computer Vision และ Machine Learning
+ระบบระบุตัวตนช้างด้วย AI โดยใช้ **YOLO + Enhanced HOG Features** สำหรับการแข่งขัน **AI HACKATHON 2025**
 
-## 📋 คุณสมบัติ
-
-- ✅ ตรวจจับและแยกส่วนช้าง (ตัว, หู, งา)
-- ✅ สกัด HOG Features และลักษณะเด่นของหู
-- ✅ ระบุช้างแต่ละตัวด้วย Cosine Similarity
-- ✅ รองรับ Pose Estimation ด้วย ViTPose (Optional)
-- ✅ ประมวลผลวิดีโอและแยก frames อัตโนมัติ
-- ✅ ฐานข้อมูลช้างพร้อมข้อมูลเพิ่มเติม
-
-## 🚀 Quick Start
-
-### 1. ติดตั้ง Dependencies
-
-```bash
-pip install -r requirements.txt
-```
-
-### 2. ประมวลผลวิดีโอช้าง
-
-```bash
-python utils/process_elephant_videos.py
-```
-
-### 3. ทดสอบระบุช้าง
-
-```bash
-python utils/test_identify_elephant.py
-```
-
-## 📁 โครงสร้างโปรเจค
-
-```
-elephant/
-├── core/                    # โมดูลหลัก
-│   ├── elephant_detector.py
-│   ├── elephant_hog_features.py
-│   ├── elephant_identifier.py
-│   └── elephant_pose_detector.py
-├── utils/                   # เครื่องมือเสริม
-│   ├── extract_frames_from_video.py
-│   ├── process_elephant_videos.py
-│   ├── test_identify_elephant.py
-│   └── demo_elephant_identification.py
-├── data/                    # ข้อมูล
-│   ├── videos/             # วิดีโอต้นฉบับ
-│   ├── elephant_database/  # ฐานข้อมูลช้าง
-│   └── test_images/        # รูปภาพทดสอบ
-├── output/                  # ผลลัพธ์
-│   └── temp/               # ไฟล์ชั่วคราว
-├── docs/                    # เอกสาร
-│   ├── README_ELEPHANT.md
-│   └── README_VITPOSE.md
-└── requirements.txt
-
-```
-
-## 🌐 Web Application
-
-### เริ่มต้นใช้งานเว็บแอป
-
-```bash
-# สร้าง virtual environment
-python3 -m venv venv
-source venv/bin/activate
-
-# ติดตั้ง dependencies
-pip install -r requirements.txt
-
-# รันเว็บแอป
-python webapp/app.py
-```
-
-เข้าใช้งานที่: **http://localhost:8000**
-
-### คุณสมบัติเว็บแอป
-
-- 🔍 **ระบุตัวช้าง**: อัพโหลดรูปภาพเพื่อระบุว่าเป็นช้างตัวไหน
-- 📝 **ลงทะเบียนช้าง**: เพิ่มช้างตัวใหม่เข้าสู่ระบบ
-- 📚 **ฐานข้อมูลช้าง**: ดูรายชื่อช้างทั้งหมด
-- 🧪 **ทดสอบระบบ**: ประเมินความแม่นยำแบบ batch พร้อมให้คะแนนตาม M1-M4
-
-### คะแนนการประเมินผล (Max 500 คะแนน)
-
-- **M1**: ระบุช้างถูกต้อง (10 × 30 = 300 คะแนน)
-- **M2**: ความแม่นยำโดยรวม (100 คะแนน)
-- **M3**: เวลาประมวลผล (10 × 5 = 50 คะแนน)
-- **M4**: ตรวจจับช้างที่ไม่รู้จัก (50 คะแนน)
-
-## 📚 เอกสาร
-
-- [คู่มือการใช้งานระบบช้าง](docs/README_ELEPHANT.md)
-- [คู่มือ ViTPose](docs/README_VITPOSE.md)
-- [คู่มือเว็บแอปพลิเคชัน](docs/README_WEBAPP.md)
-
-## 🎯 ตัวอย่างการใช้งาน
-
-### ลงทะเบียนช้าง
-
-```python
-from core.elephant_identifier import ElephantIdentifier
-import cv2
-
-identifier = ElephantIdentifier()
-
-left_ear = cv2.imread("ear_left.jpg")
-right_ear = cv2.imread("ear_right.jpg")
-
-elephant_id = identifier.register_elephant(
-    name="พลาย",
-    ear_rois=[left_ear, right_ear],
-    metadata={'age': 15, 'sex': 'male'}
-)
-```
-
-### ระบุช้าง
-
-```python
-test_ear = cv2.imread("unknown_ear.jpg")
-matches = identifier.identify_elephant(ear_rois=[test_ear])
-
-if matches:
-    print(f"ช้างตัวนี้คือ: {matches[0]['name']}")
-```
-
-## 🔬 เทคโนโลยี
-
-- **OpenCV**: Image processing
-- **HOG**: Feature extraction
-- **Cosine Similarity**: Matching
-- **ViTPose**: Pose estimation (Optional)
-
-## 📄 License
-
-สร้างเพื่อการศึกษาและอนุรักษ์ช้าง
+[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 ---
 
-**สร้างด้วย ❤️ เพื่อช้างไทย**
+## ✨ Features
+
+- 🎯 **ตรวจจับช้างอัตโนมัติ** ด้วย YOLOv8
+- 👂 **ระบุตัวตนจากลายหู** ด้วย Enhanced HOG Features
+- ❓ **Unknown Elephant Detection** - ตรวจจับช้างที่ไม่อยู่ในระบบ
+- 🖥️ **GUI ใช้งานง่าย** - รองรับภาษาไทย
+- 🔧 **ปรับค่า Threshold ได้** - แบบ real-time
+- 📊 **Accuracy: 66-78%** (ขึ้นอยู่กับข้อมูล)
+
+---
+
+## 🚀 Quick Start
+
+### Windows
+
+```bash
+# 1. ติดตั้ง
+setup.bat
+
+# 2. รัน
+run.bat
+```
+
+### macOS / Linux
+
+```bash
+# 1. ติดตั้ง
+python3 -m venv .venv
+source .venv/bin/activate  # macOS/Linux
+pip install -r requirements.txt
+
+# 2. รัน
+python run.py
+```
+
+---
+
+## 📋 Requirements
+
+- **Python:** 3.8 ขึ้นไป
+- **RAM:** อย่างน้อย 4 GB
+- **Disk:** อย่างน้อย 2 GB ว่าง
+- **OS:** Windows 10/11, macOS 10.15+, Ubuntu 20.04+
+
+---
+
+## 📦 Installation
+
+### 1. Clone Repository
+
+```bash
+git clone https://github.com/techit45/Hackathon_Elephant.git
+cd Hackathon_Elephant
+```
+
+### 2. Install Dependencies
+
+**Windows:**
+```bash
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+**macOS/Linux:**
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+### 3. Download YOLO Model
+
+โมเดล YOLOv8x จะดาวน์โหลดอัตโนมัติเมื่อรันครั้งแรก
+
+---
+
+## 🎮 Usage
+
+### 1. เปิดโปรแกรม
+
+```bash
+python run.py
+```
+
+### 2. ใช้งาน GUI
+
+#### ระบุตัวช้าง:
+1. คลิก **"เลือกรูปภาพ"**
+2. เลือกรูปช้าง (.jpg, .png)
+3. คลิก **"ระบุตัวช้าง"**
+4. ดูผลลัพธ์ทางขวา
+
+#### เพิ่มช้างใหม่:
+1. คลิก **"เพิ่มช้างใหม่"**
+2. ใส่ชื่อช้าง
+3. เลือกรูปหู (5-10 รูปแนะนำ)
+4. คลิก **"บันทึก"**
+
+#### ปรับ Threshold:
+- **85% (แนะนำ):** สมดุลระหว่างความแม่นยำและ Unknown detection
+- **80-90%:** ช่วง threshold ที่ดี
+- **>90%:** เข้มงวด อาจตรวจจับ Unknown บ่อย
+- **<80%:** ผ่อนปรน อาจระบุผิดช้างอื่น
+
+---
+
+## 📁 Project Structure
+
+```
+Hackathon_Elephant/
+├── run.py                        # 🚀 เริ่มโปรแกรม
+├── elephant_gui.py               # GUI หลัก
+├── add_elephant_dialog.py        # Dialog เพิ่มช้าง
+├── requirements.txt              # Dependencies
+├── setup.bat / setup.sh          # Setup scripts
+├── run.bat                       # Run script (Windows)
+│
+├── core/                         # โค้ดหลัก
+│   ├── elephant_yolo_detector.py     # YOLO Detection + Identifier
+│   ├── elephant_identifier.py        # HOG-based Identification
+│   └── enhanced_hog_features.py      # Enhanced HOG Extractor
+│
+├── models/                       # โมเดล YOLO
+│   └── yolov8x.pt                # (download on first run)
+│
+├── data/                         # ข้อมูล
+│   └── elephant_database/        # ฐานข้อมูลช้าง (สร้างตอนใช้งาน)
+│
+└── dataset/                      # Dataset (optional)
+    ├── train/                    # ข้อมูล training
+    └── val/                      # ข้อมูล validation
+```
+
+---
+
+## 🔧 Advanced Usage
+
+### ลงทะเบียนช้างจาก Dataset
+
+```bash
+python register_from_dataset.py
+```
+
+### ทดสอบหา Threshold ที่ดีที่สุด
+
+```bash
+python test_best_threshold.py
+```
+
+---
+
+## 📊 Performance
+
+| Metric | Value |
+|--------|-------|
+| Detection Speed | 1-2 วินาที/รูป |
+| Accuracy (HOG) | 66-78% |
+| Unknown Detection | ✅ รองรับ |
+
+---
+
+## 🛠️ Troubleshooting
+
+### ❌ tkinter not found (Linux)
+
+```bash
+# Ubuntu/Debian
+sudo apt-get install python3-tk
+
+# Fedora
+sudo dnf install python3-tkinter
+```
+
+### ❌ ความแม่นยำต่ำ
+
+**วิธีแก้:**
+1. เพิ่มรูปช้างคุณภาพดี (10+ รูป/ช้าง)
+2. ลองปรับ threshold (80-90%)
+
+---
+
+## 🎯 For Competition
+
+### M1-M4 Requirements (500 points)
+
+- ✅ M1: Elephant Detection (YOLO)
+- ✅ M2: Elephant Identification (HOG Features)
+- ✅ M3: GUI Application
+- ✅ M4: Unknown Elephant Detection
+
+### Bonus Features
+
+- ✅ Multi-elephant support
+- ✅ Real-time threshold adjustment
+- ✅ Confidence score display
+- ✅ Add elephant via GUI
+- ✅ Cross-platform support
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License.
+
+---
+
+## 🏆 Credits
+
+**AI HACKATHON 2025** - Elephant Identification Challenge
+
+Made with ❤️ for elephant conservation
+
+---
+
+## 🔗 Links
+
+- [Technical Documentation](HACKATHON_README.md)
+- [GitHub Repository](https://github.com/techit45/Hackathon_Elephant)

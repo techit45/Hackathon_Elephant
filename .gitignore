@@ -19,34 +19,53 @@ build/
 .DS_Store
 .claude/
 
-# Data files
+# Data files - Videos
 *.mp4
 *.MP4
 *.mov
 *.MOV
 *.avi
 *.AVI
-data/videos/*.mp4
-data/videos/*.MP4
+videos/
 
 # Output files
 output/temp/*
 !output/temp/.gitkeep
-*.pkl
 *.pth
 *.onnx
 
-# Large images
-*.jpg
-*.png
-*.jpeg
-!docs/*.png
-!docs/*.jpg
+# YOLO results (generated images)
+yolo_result_*.jpg
+yolo_result_*.png
 
-# Databases
+# Dataset (too large for GitHub)
+dataset/train/
+dataset/val/
+
+# Elephant Database (will be generated on first run)
 data/elephant_database/*.jpg
 data/elephant_database/*.pkl
+data/elephant_database/*.json
+!data/elephant_database/.gitkeep
+
+# Models (will be downloaded on first run)
+models/*.pt
+!models/.gitkeep
+
+# Test images (optional - can be uploaded)
+# data/test_images/
+
+# Backup files
+backup/
+*.backup
 
 # Logs
 *.log
-easy_ViTPose/
+
+# OS specific
+Thumbs.db
+*.DS_Store
+
+# Temporary files
+*.tmp
+*.temp
